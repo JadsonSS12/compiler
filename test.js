@@ -4,7 +4,7 @@ const codigo = `
 int x, y;
 func int soma(int a, int b) {
   return a + b;
-}
+
 `;
 
 const lexer = new Lexer(codigo);

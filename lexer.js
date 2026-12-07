@@ -35,29 +35,29 @@ const TiposToken = Object.freeze({
   NUMERO: 'NUMERO',
 
   // Operadores relacionais
-  IGUAL_IGUAL: 'IGUAL_IGUAL',   // ==
-  DIFERENTE: 'DIFERENTE',       // !=
-  MAIOR: 'MAIOR',               // >
-  MAIOR_IGUAL: 'MAIOR_IGUAL',   // >=
-  MENOR: 'MENOR',               // <
-  MENOR_IGUAL: 'MENOR_IGUAL',   // <=
+  IGUAL_IGUAL: 'IGUAL_IGUAL',
+  DIFERENTE: 'DIFERENTE',
+  MAIOR: 'MAIOR',
+  MAIOR_IGUAL: 'MAIOR_IGUAL',
+  MENOR: 'MENOR',
+  MENOR_IGUAL: 'MENOR_IGUAL',
 
   // Operadores aritméticos
-  MAIS: 'MAIS',         // +
-  MENOS: 'MENOS',       // -
-  MULT: 'MULT',         // *
-  DIV: 'DIV',           // /
+  MAIS: 'MAIS',
+  MENOS: 'MENOS',
+  MULT: 'MULT',
+  DIV: 'DIV',
 
   // Atribuição
-  ATRIBUICAO: 'ATRIBUICAO', // =
+  ATRIBUICAO: 'ATRIBUICAO',
 
   // Pontuação
-  ABRE_PAR: 'ABRE_PAR',       // (
-  FECHA_PAR: 'FECHA_PAR',     // )
-  ABRE_CHAVE: 'ABRE_CHAVE',   // {
-  FECHA_CHAVE: 'FECHA_CHAVE', // }
-  PONTO_VIRGULA: 'PONTO_VIRGULA', // ;
-  VIRGULA: 'VIRGULA',         // ,
+  ABRE_PAR: 'ABRE_PAR',
+  FECHA_PAR: 'FECHA_PAR',
+  ABRE_CHAVE: 'ABRE_CHAVE',
+  FECHA_CHAVE: 'FECHA_CHAVE',
+  PONTO_VIRGULA: 'PONTO_VIRGULA',
+  VIRGULA: 'VIRGULA',
 
   // Fim de arquivo
   EOF: 'EOF',
@@ -91,19 +91,16 @@ class Lexer {
     this.tokens = [];
   }
 
-  // Retorna o caractere atual sem consumir
   atual() {
     if (this.posicao >= this.codigo.length) return null;
     return this.codigo[this.posicao];
   }
 
-  // Retorna o próximo caractere sem consumir
   proximo() {
     if (this.posicao + 1 >= this.codigo.length) return null;
     return this.codigo[this.posicao + 1];
   }
 
-  // Consome o caractere atual e avança
   avancar() {
     const c = this.codigo[this.posicao];
     this.posicao++;
@@ -116,22 +113,18 @@ class Lexer {
     return c;
   }
 
-  // Verifica se o caractere é dígito
   ehDigito(c) {
     return c !== null && c >= '0' && c <= '9';
   }
 
-  // Verifica se o caractere é letra ou underscore
   ehLetra(c) {
     return c !== null && /[a-zA-Z_]/.test(c);
   }
 
-  // Verifica se é caractere de identificador
   ehIdentificador(c) {
     return c !== null && /[a-zA-Z0-9_]/.test(c);
   }
 
-  // Pula espaços em branco e comentários
   pularEspacosEComentarios() {
     while (this.posicao < this.codigo.length) {
       const c = this.atual();
@@ -139,16 +132,14 @@ class Lexer {
       if (c === ' ' || c === '\t' || c === '\r' || c === '\n') {
         this.avancar();
       } else if (c === '/' && this.proximo() === '/') {
-        // Comentário de linha
         while (this.posicao < this.codigo.length && this.atual() !== '\n') {
           this.avancar();
         }
       } else if (c === '/' && this.proximo() === '*') {
-        // Comentário de bloco
         const linhaInicio = this.linha;
         const colInicio = this.coluna;
-        this.avancar(); // /
-        this.avancar(); // *
+        this.avancar();
+        this.avancar();
         let fechado = false;
         while (this.posicao < this.codigo.length) {
           if (this.atual() === '*' && this.proximo() === '/') {
@@ -180,7 +171,6 @@ class Lexer {
     this.tokens.push(new Token(TiposToken.ERRO, mensagem, linha, coluna));
   }
 
-  // Lê um identificador ou palavra-chave
   lerIdentificadorOuPalavraChave() {
     const linha = this.linha;
     const coluna = this.coluna;
@@ -194,7 +184,6 @@ class Lexer {
     this.adicionarToken(tipo, valor, linha, coluna);
   }
 
-  // Lê um número inteiro
   lerNumero() {
     const linha = this.linha;
     const coluna = this.coluna;
@@ -204,14 +193,12 @@ class Lexer {
       valor += this.avancar();
     }
 
-    // Um número não pode ser seguido imediatamente por letra/underscore
     if (this.ehLetra(this.atual())) {
       this.adicionarErro(
         `Número malformado: "${valor}${this.atual()}"`,
         linha,
         coluna
       );
-      // Consome o resto para não gerar mais erros
       while (this.ehIdentificador(this.atual())) this.avancar();
       return;
     }
@@ -219,7 +206,6 @@ class Lexer {
     this.adicionarToken(TiposToken.NUMERO, valor, linha, coluna);
   }
 
-  // Analisa o próximo token
   analisarProximoToken() {
     this.pularEspacosEComentarios();
 
@@ -232,19 +218,16 @@ class Lexer {
     const c = this.atual();
     const prox = this.proximo();
 
-    // Identificadores e palavras-chave
     if (this.ehLetra(c)) {
       this.lerIdentificadorOuPalavraChave();
       return true;
     }
 
-    // Números
     if (this.ehDigito(c)) {
       this.lerNumero();
       return true;
     }
 
-    // Operadores e pontuação
     switch (c) {
       case '=':
         if (prox === '=') {
@@ -304,7 +287,6 @@ class Lexer {
     }
   }
 
-  // Método principal: tokeniza todo o código
   analisar() {
     while (this.analisarProximoToken()) { /* continua */ }
     this.adicionarToken(TiposToken.EOF, '', this.linha, this.coluna);
@@ -313,15 +295,36 @@ class Lexer {
 }
 
 // ============================================================
-// Exemplo de uso
+// Função de conveniência: análise léxica + sintática
 // ============================================================
+function analisarCompleto(codigoFonte) {
+  const lexer = new Lexer(codigoFonte);
+  const tokens = lexer.analisar();
 
+  // 1) Verifica erros léxicos
+  const errosLex = tokens.filter(t => t.tipo === TiposToken.ERRO);
+  if (errosLex.length > 0) {
+    const detalhes = errosLex
+      .map(e => `  - linha ${e.linha}, col ${e.coluna}: ${e.valor}`)
+      .join('\n');
+    throw new Error(`Análise léxica falhou (${errosLex.length} erro(s)):\n${detalhes}`);
+  }
+
+  // 2) Dispara o parser (require tardio evita ciclo de dependência)
+  const { parsear } = require('./parser');
+  const ast = parsear(tokens);
+
+  return { tokens, ast };
+}
+
+// ============================================================
+// Execução direta: apenas demonstração
+// ============================================================
 if (require.main === module) {
   const codigoExemplo = `
 // Exemplo de programa válido na gramática
 int x, y;
 bool ativo;
-void principal;
 
 func int soma(int a, int b) {
   return a + b;
@@ -343,13 +346,9 @@ func void main() {
 }
 `;
 
-  const lexer = new Lexer(codigoExemplo);
-  const tokens = lexer.analisar();
-
   console.log('=== TOKENS ===');
-  for (const t of tokens) {
-    console.log(t.toString());
-  }
+  const tokens = new Lexer(codigoExemplo).analisar();
+  tokens.forEach(t => console.log(t.toString()));
 
   const erros = tokens.filter(t => t.tipo === TiposToken.ERRO);
   if (erros.length > 0) {
@@ -359,4 +358,4 @@ func void main() {
   }
 }
 
-module.exports = { Lexer, Token, TiposToken };
+module.exports = { Lexer, Token, TiposToken, analisarCompleto };
