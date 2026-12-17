@@ -1,4 +1,3 @@
-// parser/expressoes.js
 const { TiposToken } = require('../lexer');
 const AST = require('../ast');
 const { ErroSintatico } = require('./utils');

@@ -1,5 +1,3 @@
-// Definição dos nós da Árvore Sintática Abstrata (AST)
-
 class NoAST {
   constructor(tipo, props = {}) {
     this.tipo = tipo;
@@ -27,18 +25,14 @@ class NoAST {
   }
 }
 
-// --- Programa ---
 const Programa = (declaracoes) => new NoAST('Programa', { declaracoes });
 
-// --- Declarações ---
 const DeclVar = (tipoVar, nomes) => new NoAST('DeclVar', { tipoVar, nomes });
 const DeclFunc = (tipoRetorno, nome, params, corpo) =>
   new NoAST('DeclFunc', { tipoRetorno, nome, params, corpo });
 
-// --- Parâmetros ---
 const Param = (tipo, nome) => new NoAST('Param', { tipo, nome });
 
-// --- Comandos (statements) ---
 const Bloco = (comandos) => new NoAST('Bloco', { comandos });
 const CmdAtribuicao = (nome, expr) => new NoAST('CmdAtribuicao', { nome, expr });
 const CmdIf = (cond, entao, senao) => new NoAST('CmdIf', { cond, entao, senao });
@@ -50,7 +44,6 @@ const CmdPrint = (expr) => new NoAST('CmdPrint', { expr });
 const CmdChamada = (nome, args) => new NoAST('CmdChamada', { nome, args });
 const CmdVazio = () => new NoAST('CmdVazio', {});
 
-// --- Expressões ---
 const ExprBin = (op, esq, dir) => new NoAST('ExprBin', { op, esq, dir });
 const ExprUn = (op, operando) => new NoAST('ExprUn', { op, operando });
 const ExprChamada = (nome, args) => new NoAST('ExprChamada', { nome, args });

@@ -1,11 +1,10 @@
-// parser/declaracoes.js
 const { TiposToken } = require('../lexer');
 const AST = require('../ast');
 const { ErroSintatico } = require('./utils');
 
 const Declaracoes = {
-  // declaracao := 'func' tipoRet 'ID' '(' [parametros] ')' bloco
-  //             | tipoVar ID (',' ID)* ';'
+  // Define se a decl é de variável ou função; declaracao := 'func' tipoRet 'ID' '(' [parametros] ')' bloco
+  //                                                        | tipoVar ID (',' ID)* ';'
   parseDeclaracao() {
     if (this.eh(TiposToken.FUNC)) return this.parseDeclFunc();
     if (this.eh(TiposToken.INT) || this.eh(TiposToken.BOOL)) return this.parseDeclVar();
@@ -17,7 +16,7 @@ const Declaracoes = {
     );
   },
 
-  // tipoVar := 'int' | 'bool'
+  // Verifia se o tipo da variável é o esperado; tipoVar := 'int' | 'bool'
   parseTipoVar() {
     if (this.eh(TiposToken.INT)) { this.avancar(); return 'int'; }
     if (this.eh(TiposToken.BOOL)) { this.avancar(); return 'bool'; }
@@ -28,7 +27,7 @@ const Declaracoes = {
     );
   },
 
-  // tipoRet := 'int' | 'bool' | 'void'
+  // define rretorno, int, bool ou boid
   parseTipoRetorno() {
     if (this.eh(TiposToken.INT)) { this.avancar(); return 'int'; }
     if (this.eh(TiposToken.BOOL)) { this.avancar(); return 'bool'; }
@@ -40,7 +39,6 @@ const Declaracoes = {
     );
   },
 
-  // declVar := tipoVar ID (',' ID)* ';'
   parseDeclVar() {
     const tipoVar = this.parseTipoVar();
     const nomes = [this.consumir(TiposToken.ID, 'identificador').valor];
@@ -52,11 +50,11 @@ const Declaracoes = {
     return AST.DeclVar(tipoVar, nomes);
   },
 
-  // declFunc := 'func' tipoRet 'ID' '(' [params] ')' bloco
   parseDeclFunc() {
     this.consumir(TiposToken.FUNC, "'func'");
     const tipoRetorno = this.parseTipoRetorno();
     const nome = this.consumir(TiposToken.ID, 'nome da função').valor;
+    //Verifica abertura de parêntese
     this.consumir(TiposToken.ABRE_PAR, "'('");
     const params = [];
     if (!this.eh(TiposToken.FECHA_PAR)) {
@@ -71,7 +69,6 @@ const Declaracoes = {
     return AST.DeclFunc(tipoRetorno, nome, params, corpo);
   },
 
-  // param := tipoVar ID
   parseParam() {
     const tipo = this.parseTipoVar();
     const nome = this.consumir(TiposToken.ID, 'nome do parâmetro').valor;

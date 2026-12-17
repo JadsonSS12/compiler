@@ -1,4 +1,3 @@
-// parser/utils.js
 const { TiposToken } = require('../lexer');
 
 class ErroSintatico extends Error {

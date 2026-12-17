@@ -1,6 +1,3 @@
-// lexer.js
-// Analisador Léxico para a gramática fornecida
-
 class Token {
   constructor(tipo, valor, linha, coluna) {
     this.tipo = tipo;
@@ -15,7 +12,6 @@ class Token {
 }
 
 const TiposToken = Object.freeze({
-  // Palavras-chave
   INT: 'INT',
   BOOL: 'BOOL',
   VOID: 'VOID',
@@ -29,40 +25,26 @@ const TiposToken = Object.freeze({
   PRINT: 'PRINT',
   TRUE: 'TRUE',
   FALSE: 'FALSE',
-
-  // Identificadores e literais
   ID: 'ID',
   NUMERO: 'NUMERO',
-
-  // Operadores relacionais
   IGUAL_IGUAL: 'IGUAL_IGUAL',
   DIFERENTE: 'DIFERENTE',
   MAIOR: 'MAIOR',
   MAIOR_IGUAL: 'MAIOR_IGUAL',
   MENOR: 'MENOR',
   MENOR_IGUAL: 'MENOR_IGUAL',
-
-  // Operadores aritméticos
   MAIS: 'MAIS',
   MENOS: 'MENOS',
   MULT: 'MULT',
   DIV: 'DIV',
-
-  // Atribuição
   ATRIBUICAO: 'ATRIBUICAO',
-
-  // Pontuação
   ABRE_PAR: 'ABRE_PAR',
   FECHA_PAR: 'FECHA_PAR',
   ABRE_CHAVE: 'ABRE_CHAVE',
   FECHA_CHAVE: 'FECHA_CHAVE',
   PONTO_VIRGULA: 'PONTO_VIRGULA',
   VIRGULA: 'VIRGULA',
-
-  // Fim de arquivo
   EOF: 'EOF',
-
-  // Erro
   ERRO: 'ERRO'
 });
 
@@ -270,9 +252,11 @@ class Lexer {
         return true;
 
       case '+': this.avancar(); this.adicionarToken(TiposToken.MAIS, '+', linha, coluna); return true;
-      case '-': this.avancar(); this.adicionarToken(TiposToken.MENOS, '-', linha, coluna); return true;
       case '*': this.avancar(); this.adicionarToken(TiposToken.MULT, '*', linha, coluna); return true;
-      case '/': this.avancar(); this.adicionarToken(TiposToken.DIV, '/', linha, coluna); return true;
+      // Para o futuro
+      //case '/': this.avancar(); this.adicionarToken(TiposToken.DIV, '/', linha, coluna); return true;
+      //case '-': this.avancar(); this.adicionarToken(TiposToken.MENOS, '-', linha, coluna); return true;
+
       case '(': this.avancar(); this.adicionarToken(TiposToken.ABRE_PAR, '(', linha, coluna); return true;
       case ')': this.avancar(); this.adicionarToken(TiposToken.FECHA_PAR, ')', linha, coluna); return true;
       case '{': this.avancar(); this.adicionarToken(TiposToken.ABRE_CHAVE, '{', linha, coluna); return true;
@@ -288,20 +272,18 @@ class Lexer {
   }
 
   analisar() {
-    while (this.analisarProximoToken()) { /* continua */ }
+    while (this.analisarProximoToken()) { }
     this.adicionarToken(TiposToken.EOF, '', this.linha, this.coluna);
     return this.tokens;
   }
 }
 
-// ============================================================
-// Função de conveniência: análise léxica + sintática
-// ============================================================
+// análise léxica + sintática
 function analisarCompleto(codigoFonte) {
   const lexer = new Lexer(codigoFonte);
   const tokens = lexer.analisar();
 
-  // 1) Verifica erros léxicos
+  // Verifica erros léxicos
   const errosLex = tokens.filter(t => t.tipo === TiposToken.ERRO);
   if (errosLex.length > 0) {
     const detalhes = errosLex
@@ -310,16 +292,14 @@ function analisarCompleto(codigoFonte) {
     throw new Error(`Análise léxica falhou (${errosLex.length} erro(s)):\n${detalhes}`);
   }
 
-  // 2) Dispara o parser (require tardio evita ciclo de dependência)
+  // Dispara o parser
   const { parsear } = require('./parser');
   const ast = parsear(tokens);
 
   return { tokens, ast };
 }
 
-// ============================================================
-// Execução direta: apenas demonstração
-// ============================================================
+
 if (require.main === module) {
   const codigoExemplo = `
 // Exemplo de programa válido na gramática
@@ -346,14 +326,18 @@ func void main() {
 }
 `;
 
-  console.log('=== TOKENS ===');
   const tokens = new Lexer(codigoExemplo).analisar();
-  tokens.forEach(t => console.log(t.toString()));
-
   const erros = tokens.filter(t => t.tipo === TiposToken.ERRO);
+
   if (erros.length > 0) {
-    console.log(`\n=== ${erros.length} ERRO(S) LÉXICO(S) ===`);
+    // Só o erro, linha e coluna
+    console.log(`=== ${erros.length} ERRO(S) LÉXICO(S) ===`);
+    erros.forEach(e => {
+      console.log(`  - linha ${e.linha}, col ${e.coluna}: ${e.valor}`);
+    });
   } else {
+    console.log('=== TOKENS ===');
+    tokens.forEach(t => console.log(t.toString()));
     console.log('\n=== Nenhum erro léxico encontrado ===');
   }
 }

@@ -1,4 +1,3 @@
-// parser/index.js
 const { TiposToken } = require('../lexer');
 const AST = require('../ast');
 const { Utils, ErroSintatico } = require('./utils');

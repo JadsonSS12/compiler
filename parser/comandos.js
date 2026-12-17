@@ -1,4 +1,3 @@
-// parser/comandos.js
 const { TiposToken } = require('../lexer');
 const AST = require('../ast');
 const { ErroSintatico } = require('./utils');
@@ -40,7 +39,7 @@ const Comandos = {
     }
     if (this.eh(TiposToken.PRINT)) return this.parsePrint();
 
-    // Look-ahead de 1 para distinguir Atribuição de Chamada
+    // Look-ahead de 1
     if (this.eh(TiposToken.ID)) {
       const proximo = this.tokenFuturo(1).tipo;
       if (proximo === TiposToken.ATRIBUICAO) return this.parseAtribuicao();
